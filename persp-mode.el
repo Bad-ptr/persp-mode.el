@@ -207,8 +207,11 @@ the selected window to a wrong buffer.")
   "Function to call to exit minibuffer when reading multiple candidates.")
 
 (defvar persp-buffer-props-hash (when persp-mode
-                                  (make-hash-table :test #'eq :size 10))
-  "Cache to store buffer properties.")
+                                  (make-hash-table :test #'eq :size 10
+                                                   :weakness 'key))
+  "Cache to store buffer properties.
+Weak on keys, so entries of killed buffers that escaped
+`persp-kill-buffer-h' and `persp-kill-buffer-around-adv' are collected.")
 
 
 (defvar persp-backtrace-frame-function
@@ -2211,7 +2214,8 @@ Here is a keymap of this minor mode:
         (add-hook 'find-file-hook #'persp-special-last-buffer-make-current)
 
         (setq *persp-hash* (make-hash-table :test #'equal :size 10))
-        (setq persp-buffer-props-hash (make-hash-table :test #'eq :size 10))
+        (setq persp-buffer-props-hash (make-hash-table :test #'eq :size 10
+                                                       :weakness 'key))
         (setq persp-names-cache nil)
 
         (push '(persp . writable) window-persistent-parameters)
